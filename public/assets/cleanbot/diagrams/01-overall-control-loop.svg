@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1100" viewBox="0 0 1800 1100" role="img" aria-labelledby="title desc">
+  <title id="title">CleanBot 端到端控制系统</title>
+  <desc id="desc">空间决策外环 + STM32 轮速内环 + 通信/状态侧链；主链、反馈链与仿真替身边界一图看清</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#17212B"/></marker><marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2563EB"/></marker><marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0F766E"/></marker><marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#B66A00"/></marker><marker id="arrow-coral" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#C64F3D"/></marker><marker id="arrow-violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#7047B8"/></marker><marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2F7D3A"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#B83A3A"/></marker><marker id="arrow-lineDark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#91A0AF"/></marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#17212B" flood-opacity="0.08"/>
+    </filter>
+    <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <path d="M 18 0 L 0 0 0 18" fill="none" stroke="#DDE4EC" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <style>
+    text { font-family: "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", sans-serif; letter-spacing: 0; }
+    .kicker { font-size: 15px; font-weight: 500; fill: #0F766E; }
+    .title { font-size: 38px; font-weight: 500; fill: #17212B; }
+    .subtitle { font-size: 17px; font-weight: 400; fill: #5D6977; }
+    .lane-title { font-size: 18px; font-weight: 500; }
+    .node-title { font-size: 18px; font-weight: 500; }
+    .body { font-size: 15px; font-weight: 400; fill: #17212B; }
+    .small { font-size: 13px; font-weight: 400; fill: #5D6977; }
+    .tiny { font-size: 11px; font-weight: 400; fill: #5D6977; }
+    .badge { font-size: 12px; font-weight: 500; }
+    .inverse { fill: #FFFFFF; }
+    .topic { font-family: Consolas, "SFMono-Regular", monospace; font-size: 12px; font-weight: 400; fill: #5D6977; }
+    .field { font-family: Consolas, "SFMono-Regular", monospace; font-size: 14px; font-weight: 500; }
+  </style>
+  <rect width="1800" height="1100" fill="#F7F9FC"/>
+  <text x="70" y="50" class="kicker">CLEANBOT · CONTROL SYSTEM</text>
+  <text x="70" y="96" class="title">CleanBot 端到端控制系统</text>
+  <text x="70" y="128" class="subtitle">空间决策外环 + STM32 轮速内环 + 通信/状态侧链；主链、反馈链与仿真替身边界一图看清</text>
+  <g>
+    <rect x="40" y="160" width="1720" height="250" rx="8" fill="#EAF2FF" fill-opacity="0.44" stroke="#7DA6E8" stroke-opacity="0.65"/>
+    <text x="60" y="190" class="lane-title" fill="#2563EB">空间决策外环</text>
+    <text x="60" y="213" class="small">决定“去哪里、如何到达”；运行在树莓派 ROS 2</text>
+  </g><g>
+    <rect x="40" y="440" width="1720" height="280" rx="8" fill="#FFF0EB" fill-opacity="0.44" stroke="#E28B78" stroke-opacity="0.65"/>
+    <text x="60" y="470" class="lane-title" fill="#C64F3D">实时执行内环</text>
+    <text x="60" y="493" class="small">决定“轮速如何落到 PWM”；运行在 STM32F407 / FreeRTOS</text>
+  </g><g>
+    <rect x="40" y="750" width="1720" height="275" rx="8" fill="#E5F5F2" fill-opacity="0.44" stroke="#65B5AA" stroke-opacity="0.65"/>
+    <text x="60" y="780" class="lane-title" fill="#0F766E">状态反馈与安全侧链</text>
+    <text x="60" y="803" class="small">把物理状态还原成 ROS 2 可消费的消息，并暴露故障与链路质量</text>
+  </g><g>
+    <rect x="60" y="225" width="220" height="120" rx="8" fill="#FFFFFF" stroke="#CED7E2" stroke-width="1.5" filter="url(#shadow)"/>
+    <rect x="60" y="225" width="6" height="120" rx="3" fill="#17212B"/>
+    <circle cx="84" cy="250" r="14" fill="#17212B"/><text x="84" y="255" class="badge inverse" text-anchor="middle">1</text>
+    <text x="108" y="257" class="node-title" fill="#17212B">控制入口</text>
+    
+    <text x="80" y="287" class="body" text-anchor="start"><tspan x="80" dy="0">Web / 语音 / 任务</tspan><tspan x="80" dy="24">手动速度 / 清扫模式</tspan></text>
+  </g><g>
+    <rect x="350" y="225" width="220" height="120" rx="8" fill="#EAF2FF" stroke="#7DA6E8" stroke-width="1.5" filter="url(#shadow)"/>
+    <rect x="350" y="225" width="6" height="120" rx="3" fill="#2563EB"/>
+    <circle cx="374" cy="250" r="14" fill="#2563EB"/><text x="374" y="255" class="badge inverse" text-anchor="middle">2</text>
+    <text x="398" y="257" class="node-title" fill="#2563EB">任务规划</text>
+    
+    <text x="370" y="287" class="body" text-anchor="start"><tspan x="370" dy="0">地图图像处理</tspan><tspan x="370" dy="24">覆盖航点与访问顺序</tspan></text>
+  </g><g>
+    <rect x="640" y="225" width="220" height="120" rx="8" fill="#EAF2FF" stroke="#7DA6E8" stroke-width="1.5" filter="url(#shadow)"/>
+    <rect x="640" y="225" width="6" height="120" rx="3" fill="#2563EB"/>
+    <circle cx="664" cy="250" r="14" fill="#2563EB"/><text x="664" y="255" class="badge inverse" text-anchor="middle">3</text>
+    <text x="688" y="257" class="node-title" fill="#2563EB">Nav2 导航</text>
+    
+    <text x="660" y="287" class="body" text-anchor="start"><tspan x="660" dy="0">NavigateToPose</tspan><tspan x="660" dy="24">Navfn + DWB</tspan></text>
+  </g><g>
+    <rect x="930" y="225" width="220" height="120" rx="8" fill="#F3EEFF" stroke="#9D82D2" stroke-width="1.5" filter="url(#shadow)"/>
+    <rect x="930" y="225" width="6" height="120" rx="3" fill="#7047B8"/>
+    <circle cx="954" cy="250" r="14" fill="#7047B8"/><text x="954" y="255" class="badge inverse" text-anchor="middle">4</text>
+    <text x="978" y="257" class="node-title" fill="#7047B8">差速控制器</text>
+    
+    <text x="950" y="287" class="body" text-anchor="start"><tspan x="950" dy="0">v, w -&gt; 左/右轮</tspan><tspan x="950" dy="24">限速 + 0.1 s 超时</tspan></text>
+  </g><g>
+    <rect x="1220" y="225" width="220" height="120" rx="8" fill="#F3EEFF" stroke="#9D82D2" stroke-width="1.5" filter="url(#shadow)"/>
+    <rect x="1220" y="225" width="6" height="120" rx="3" fill="#7047B8"/>
+    <circle cx="1244" cy="250" r="14" fill="#7047B8"/><text x="1244" y="255" class="badge inverse" text-anchor="middle">5</text>
+    <text x="1268" y="257" class="node-title" fill="#7047B8">硬件抽象</text>
+    
+    <text x="1240" y="287" class="body" text-anchor="start"><tspan x="1240" dy="0">rad/s × 0.032 m</tspan><tspan x="1240" dy="24">发布 wheel_speed_cmd</tspan></text>
+  </g><g>
+    <rect x="1510" y="225" width="220" height="120" rx="8" fill="#FFF4DF" stroke="#DCA64E" stroke-width="1.5" filter="url(#shadow)"/>
+    <rect x="1510" y="225" width="6" height="120" rx="3" fill="#B66A00"/>
+    <circle cx="1534" cy="250" r="14" fill="#B66A00"/><text x="1534" y="255" class="badge inverse" text-anchor="middle">6</text>
+    <text x="1558" y="257" class="node-title" fill="#B66A00">USB 上位机</text>
+    
+    <text x="1530" y="287" class="body" text-anchor="start"><tspan x="1530" dy="0">50 Hz 合并控制状态</tspan><tspan x="1530" dy="24">构造 0x10 二进制帧</tspan></text>
+  </g><path d="M 280 285 H 334" fill="none" stroke="#2563EB" stroke-width="2.4"   marker-end="url(#arrow-blue)"/><path d="M 570 285 H 624" fill="none" stroke="#2563EB" stroke-width="2.4"   marker-end="url(#arrow-blue)"/><path d="M 860 285 H 914" fill="none" stroke="#7047B8" stroke-width="2.4"   marker-end="url(#arrow-violet)"/><path d="M 1150 285 H 1204" fill="none" stroke="#7047B8" stroke-width="2.4"   marker-end="url(#arrow-violet)"/><path d="M 1440 285 H 1494" fill="none" stroke="#B66A00" stroke-width="2.4"   marker-end="url(#arrow-amber)"/><g>
+    <rect x="279" y="272" width="92" height="26" rx="6" fill="#EAF2FF" stroke="#7DA6E8"/>
+    <text x="325" y="290" class="badge" text-anchor="middle" fill="#2563EB">任务意图</text>
+  </g><g>
+    <rect x="580" y="272" width="70" height="26" rx="6" fill="#EAF2FF" stroke="#7DA6E8"/>
+    <text x="615" y="290" class="badge" text-anchor="middle" fill="#2563EB">航点</text>
+  </g><g>
+    <rect x="846" y="272" width="118" height="26" rx="6" fill="#F3EEFF" stroke="#9D82D2"/>
+    <text x="905" y="290" class="badge" text-anchor="middle" fill="#7047B8">TwistStamped</text>
+  </g><g>
+    <rect x="1150" y="272" width="90" height="26" rx="6" fill="#F3EEFF" stroke="#9D82D2"/>
+    <text x="1195" y="290" class="badge" text-anchor="middle" fill="#7047B8">轮角速度</text>
+  </g><g>
+    <rect x="1433" y="272" width="104" height="26" rx="6" fill="#FFF4DF" stroke="#DCA64E"/>
+    <text x="1485" y="290" class="badge" text-anchor="middle" fill="#B66A00">左右轮 m/s</text>
+  </g><path d="M 170 345 V 390 H 1040 V 361" fill="none" stroke="#2F7D3A" stroke-width="2.4"   marker-end="url(#arrow-green)"/><g>
+    <rect x="491" y="377" width="238" height="26" rx="6" fill="#EAF7EA" stroke="#74B77C"/>
+    <text x="610" y="395" class="badge" text-anchor="middle" fill="#2F7D3A">手动速度绕过任务规划 / Nav2</text>
+  </g><g>
+    <rect x="1510" y="500" width="220" height="120" rx="8" fill="#FFF4DF" stroke="#DCA64E" stroke-width="1.5" filter="url(#shadow)"/>
+    <rect x="1510" y="500" width="6" height="120" rx="3" fill="#B66A00"/>
+    <circle cx="1534" cy="525" r="14" fill="#B66A00"/><text x="1534" y="530" class="badge inverse" text-anchor="middle">7</text>
+    <text x="1558" y="532" class="node-title" fill="#B66A00">STM32 协议入口</text>
+    
+    <text x="1530" y="562" class="body" text-anchor="start"><tspan x="1530" dy="0">Ring Buffer + FSM</tspan><tspan x="1530" dy="24">VER / LEN / CRC 校验</tspan></text>
+  </g><g>
+    <rect x="1220" y="500" width="220" height="120" rx="8" fill="#FFF0EB" stroke="#E28B78" stroke-width="1.5" filter="url(#shadow)"/>
+    <rect x="1220" y="500" width="6" height="120" rx="3" fill="#C64F3D"/>
+    <circle cx="1244" cy="525" r="14" fill="#C64F3D"/><text x="1244" y="530" class="badge inverse" text-anchor="middle">8</text>
+    <text x="1268" y="532" class="node-title" fill="#C64F3D">控制状态分发</text>
+    
+    <text x="1240" y="562" class="body" text-anchor="start"><tspan x="1240" dy="0">轮速 / 工作模式</tspan><tspan x="1240" dy="24">刷 / 风机 / 水泵档位</tspan></text>
+  </g><g>
+    <rect x="930" y="500" width="220" height="120" rx="8" fill="#FFF0EB" stroke="#E28B78" stroke-width="1.5" filter="url(#shadow)"/>
+    <rect x="930" y="500" width="6" height="120" rx="3" fill="#C64F3D"/>
+    <circle cx="954" cy="525" r="14" fill="#C64F3D"/><text x="954" y="530" class="badge inverse" text-anchor="middle">9</text>
+    <text x="978" y="532" class="node-title" fill="#C64F3D">左右轮 PID</text>
+    
+    <text x="950" y="562" class="body" text-anchor="start"><tspan x="950" dy="0">目标 m/s -&gt; RPM</tspan><tspan x="950" dy="24">编码器反馈 -&gt; 控制量</tspan></text>
+  </g><g>
+    <rect x="640" y="500" width="220" height="120" rx="8" fill="#FFF0EB" stroke="#E28B78" stroke-width="1.5" filter="url(#shadow)"/>
+    <rect x="640" y="500" width="6" height="120" rx="3" fill="#C64F3D"/>
+    <circle cx="664" cy="525" r="14" fill="#C64F3D"/><text x="664" y="530" class="badge inverse" text-anchor="middle">10</text>
+    <text x="688" y="532" class="node-title" fill="#C64F3D">方向与 PWM</text>
+    
+    <text x="660" y="562" class="body" text-anchor="start"><tspan x="660" dy="0">符号适配 / 输出限幅</tspan><tspan x="660" dy="24">Motor 模块驱动定时器</tspan></text>
+  </g><g>
+    <rect x="350" y="500" width="220" height="120" rx="8" fill="#EAF7EA" stroke="#74B77C" stroke-width="1.5" filter="url(#shadow)"/>
+    <rect x="350" y="500" width="6" height="120" rx="3" fill="#2F7D3A"/>
+    <circle cx="374" cy="525" r="14" fill="#2F7D3A"/><text x="374" y="530" class="badge inverse" text-anchor="middle">11</text>
+    <text x="398" y="532" class="node-title" fill="#2F7D3A">物理执行机构</text>
+    
+    <text x="370" y="562" class="body" text-anchor="start"><tspan x="370" dy="0">左右轮 / 边刷 / 风机</tspan><tspan x="370" dy="24">水泵 / 回充运动</tspan></text>
+  </g><g>
+    <rect x="60" y="500" width="220" height="120" rx="8" fill="#EAF7EA" stroke="#74B77C" stroke-width="1.5" filter="url(#shadow)"/>
+    <rect x="60" y="500" width="6" height="120" rx="3" fill="#2F7D3A"/>
+    
+    <text x="80" y="532" class="node-title" fill="#2F7D3A">DOCK 近场控制</text>
+    <g>
+    <rect x="204" y="514" width="62" height="26" rx="6" fill="#EAF7EA" stroke="#74B77C"/>
+    <text x="235" y="532" class="badge" text-anchor="middle" fill="#2F7D3A">分支</text>
+  </g>
+    <text x="80" y="562" class="body" text-anchor="start"><tspan x="80" dy="0">IRHoming 状态机</tspan><tspan x="80" dy="24">接管左右轮目标</tspan></text>
+  </g><path d="M 1620 345 V 484" fill="none" stroke="#B66A00" stroke-width="2.4"   marker-end="url(#arrow-amber)"/><path d="M 1510 560 H 1456" fill="none" stroke="#C64F3D" stroke-width="2.4"   marker-end="url(#arrow-coral)"/><path d="M 1220 560 H 1166" fill="none" stroke="#C64F3D" stroke-width="2.4"   marker-end="url(#arrow-coral)"/><path d="M 930 560 H 876" fill="none" stroke="#C64F3D" stroke-width="2.4"   marker-end="url(#arrow-coral)"/><path d="M 640 560 H 586" fill="none" stroke="#2F7D3A" stroke-width="2.4"   marker-end="url(#arrow-green)"/><path d="M 280 560 H 334" fill="none" stroke="#2F7D3A" stroke-width="2.4" stroke-dasharray="8 7"  marker-end="url(#arrow-green)"/><g>
+    <rect x="1286" y="547" width="88" height="26" rx="6" fill="#FFF0EB" stroke="#E28B78"/>
+    <text x="1330" y="565" class="badge" text-anchor="middle" fill="#C64F3D">共享目标</text>
+  </g><g>
+    <rect x="996" y="547" width="88" height="26" rx="6" fill="#FFF0EB" stroke="#E28B78"/>
+    <text x="1040" y="565" class="badge" text-anchor="middle" fill="#C64F3D">闭环计算</text>
+  </g><g>
+    <rect x="718" y="547" width="64" height="26" rx="6" fill="#FFF0EB" stroke="#E28B78"/>
+    <text x="750" y="565" class="badge" text-anchor="middle" fill="#C64F3D">PWM</text>
+  </g><path d="M 1330 620 V 690 H 170 V 636" fill="none" stroke="#2F7D3A" stroke-width="2.4" stroke-dasharray="8 7"  marker-end="url(#arrow-green)"/><g>
+    <rect x="679" y="677" width="142" height="26" rx="6" fill="#EAF7EA" stroke="#74B77C"/>
+    <text x="750" y="695" class="badge" text-anchor="middle" fill="#2F7D3A">work_mode = DOCK</text>
+  </g><g>
+    <rect x="60" y="810" width="220" height="120" rx="8" fill="#E5F5F2" stroke="#65B5AA" stroke-width="1.5" filter="url(#shadow)"/>
+    <rect x="60" y="810" width="6" height="120" rx="3" fill="#0F766E"/>
+    
+    <text x="80" y="842" class="node-title" fill="#0F766E">RPLidar</text>
+    <g>
+    <rect x="204" y="824" width="62" height="26" rx="6" fill="#E5F5F2" stroke="#65B5AA"/>
+    <text x="235" y="842" class="badge" text-anchor="middle" fill="#0F766E">激光</text>
+  </g>
+    <text x="80" y="872" class="body" text-anchor="start"><tspan x="80" dy="0">/scan 直接进入 ROS 2</tspan><tspan x="80" dy="24">不经过 STM32</tspan></text>
+  </g><g>
+    <rect x="350" y="810" width="220" height="120" rx="8" fill="#EAF7EA" stroke="#74B77C" stroke-width="1.5" filter="url(#shadow)"/>
+    <rect x="350" y="810" width="6" height="120" rx="3" fill="#2F7D3A"/>
+    <circle cx="374" cy="835" r="14" fill="#2F7D3A"/><text x="374" y="840" class="badge inverse" text-anchor="middle">12</text>
+    <text x="398" y="842" class="node-title" fill="#2F7D3A">物理反馈</text>
+    
+    <text x="370" y="872" class="body" text-anchor="start"><tspan x="370" dy="0">编码器 / WIT9011 IMU</tspan><tspan x="370" dy="24">碰撞 / 下视 / 回充</tspan></text>
+  </g><g>
+    <rect x="640" y="810" width="220" height="120" rx="8" fill="#E5F5F2" stroke="#65B5AA" stroke-width="1.5" filter="url(#shadow)"/>
+    <rect x="640" y="810" width="6" height="120" rx="3" fill="#0F766E"/>
+    <circle cx="664" cy="835" r="14" fill="#0F766E"/><text x="664" y="840" class="badge inverse" text-anchor="middle">13</text>
+    <text x="688" y="842" class="node-title" fill="#0F766E">STM32 遥测</text>
+    
+    <text x="660" y="872" class="body" text-anchor="start"><tspan x="660" dy="0">0x20 / 0x21 / 0x22</tspan><tspan x="660" dy="24">递增 SEQ + 故障位</tspan></text>
+  </g><g>
+    <rect x="930" y="810" width="220" height="120" rx="8" fill="#FFF4DF" stroke="#DCA64E" stroke-width="1.5" filter="url(#shadow)"/>
+    <rect x="930" y="810" width="6" height="120" rx="3" fill="#B66A00"/>
+    <circle cx="954" cy="835" r="14" fill="#B66A00"/><text x="954" y="840" class="badge inverse" text-anchor="middle">14</text>
+    <text x="978" y="842" class="node-title" fill="#B66A00">USB 解码</text>
+    
+    <text x="950" y="872" class="body" text-anchor="start"><tspan x="950" dy="0">CRC / FSM / 分发</tspan><tspan x="950" dy="24">帧率与丢包统计</tspan></text>
+  </g><g>
+    <rect x="1220" y="810" width="220" height="120" rx="8" fill="#EAF2FF" stroke="#7DA6E8" stroke-width="1.5" filter="url(#shadow)"/>
+    <rect x="1220" y="810" width="6" height="120" rx="3" fill="#2563EB"/>
+    <circle cx="1244" cy="835" r="14" fill="#2563EB"/><text x="1244" y="840" class="badge inverse" text-anchor="middle">15</text>
+    <text x="1268" y="842" class="node-title" fill="#2563EB">ROS 状态消息</text>
+    
+    <text x="1240" y="872" class="body" text-anchor="start"><tspan x="1240" dy="0">imu/data_raw / joint_states</tspan><tspan x="1240" dy="24">sensors_status</tspan></text>
+  </g><g>
+    <rect x="1510" y="810" width="220" height="120" rx="8" fill="#EAF2FF" stroke="#7DA6E8" stroke-width="1.5" filter="url(#shadow)"/>
+    <rect x="1510" y="810" width="6" height="120" rx="3" fill="#2563EB"/>
+    <circle cx="1534" cy="835" r="14" fill="#2563EB"/><text x="1534" y="840" class="badge inverse" text-anchor="middle">16</text>
+    <text x="1558" y="842" class="node-title" fill="#2563EB">定位与地图</text>
+    
+    <text x="1530" y="872" class="body" text-anchor="start"><tspan x="1530" dy="0">EKF / SLAM Toolbox</tspan><tspan x="1530" dy="24">AMCL / TF / costmap</tspan></text>
+  </g><path d="M 460 620 V 794" fill="none" stroke="#2F7D3A" stroke-width="2.4"   marker-end="url(#arrow-green)"/><path d="M 570 870 H 624" fill="none" stroke="#0F766E" stroke-width="2.4"   marker-end="url(#arrow-teal)"/><path d="M 860 870 H 914" fill="none" stroke="#B66A00" stroke-width="2.4"   marker-end="url(#arrow-amber)"/><path d="M 1150 870 H 1204" fill="none" stroke="#2563EB" stroke-width="2.4"   marker-end="url(#arrow-blue)"/><path d="M 1440 870 H 1494" fill="none" stroke="#2563EB" stroke-width="2.4"   marker-end="url(#arrow-blue)"/><path d="M 280 870 C 300 980, 1460 1000, 1615 946" fill="none" stroke="#0F766E" stroke-width="2.4"   marker-end="url(#arrow-teal)"/><path d="M 1620 810 C 1620 690, 795 710, 750 361" fill="none" stroke="#2563EB" stroke-width="2.4"   marker-end="url(#arrow-blue)"/><g>
+    <rect x="1008" y="942" width="64" height="26" rx="6" fill="#E5F5F2" stroke="#65B5AA"/>
+    <text x="1040" y="960" class="badge" text-anchor="middle" fill="#0F766E">/scan</text>
+  </g><g>
+    <rect x="1157" y="690" width="146" height="26" rx="6" fill="#EAF2FF" stroke="#7DA6E8"/>
+    <text x="1230" y="708" class="badge" text-anchor="middle" fill="#2563EB">map / pose / odom</text>
+  </g><g>
+    <rect x="70" y="970" width="142" height="26" rx="6" fill="#EAF7EA" stroke="#74B77C"/>
+    <text x="141" y="988" class="badge" text-anchor="middle" fill="#2F7D3A">实线：默认实机链</text>
+  </g><g>
+    <rect x="225" y="970" width="128" height="26" rx="6" fill="#F1F4F7" stroke="#CED7E2"/>
+    <text x="289" y="988" class="badge" text-anchor="middle" fill="#5D6977">虚线：条件分支</text>
+  </g><text x="410" y="1008" class="small" text-anchor="start"><tspan x="410" dy="0">仿真时：gz_ros2_control + 仿真 IMU/Laser 替换 USB/STM32/物理执行层，上层 ROS 2 接口保持一致。</tspan></text><g>
+    <rect x="1515" y="970" width="160" height="26" rx="6" fill="#E5F5F2" stroke="#65B5AA"/>
+    <text x="1595" y="988" class="badge" text-anchor="middle" fill="#0F766E">双闭环 + 侧链</text>
+  </g>
+</svg>

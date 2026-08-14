@@ -1,0 +1,1505 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; style-src 'unsafe-inline' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>双 C 板整车控制数据流</title>
+<style>:root {
+  color-scheme: light dark;
+  background-color: var(
+    --background,
+    var(--color-background-primary, light-dark(rgb(255 255 255), rgb(24 24 24)))
+  ) !important;
+
+  /* Agent-facing contract; keep in sync with SKILL.md. */
+  --background: var(
+    --color-background-primary,
+    light-dark(rgb(255 255 255), rgb(24 24 24))
+  );
+  --foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --card: color-mix(in oklab, var(--foreground) 5%, var(--background));
+  --card-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --popover: var(
+    --color-background-secondary,
+    light-dark(rgb(255 255 255), rgb(45 45 45))
+  );
+  --popover-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --primary: var(
+    --color-text-info,
+    light-dark(rgb(51 156 255), rgb(131 195 255))
+  );
+  --primary-foreground: var(
+    --color-text-inverse,
+    light-dark(rgb(255 255 255), rgb(13 13 13))
+  );
+  --secondary: var(
+    --color-background-secondary,
+    light-dark(rgb(255 255 255 / 96%), rgb(54 54 54 / 96%))
+  );
+  --secondary-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --muted: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --muted-foreground: var(
+    --color-text-secondary,
+    light-dark(rgb(26 28 31 / 49.4%), rgb(255 255 255 / 49.8%))
+  );
+  --accent: var(
+    --color-background-info,
+    light-dark(rgb(229 242 255), rgb(13 39 63))
+  );
+  --accent-foreground: var(
+    --color-text-info,
+    light-dark(rgb(51 156 255), rgb(131 195 255))
+  );
+  --destructive: var(
+    --color-text-warning,
+    light-dark(rgb(226 85 7), rgb(255 133 73))
+  );
+  --border: var(
+    --color-border-secondary,
+    light-dark(rgb(26 28 31 / 8%), rgb(255 255 255 / 8.2%))
+  );
+  --input: var(
+    --color-border-primary,
+    light-dark(
+      rgb(26 28 31 / 11.8%),
+      color-mix(in oklab, rgb(0 0 0) 10%, transparent)
+    )
+  );
+  --ring: var(
+    --color-ring-primary,
+    light-dark(rgb(51 156 255), rgb(131 195 255 / 76%))
+  );
+  --font-size-base: var(--font-text-md-size, 14px);
+  --blue: light-dark(rgb(51 156 255), rgb(51 156 255));
+  --orange: light-dark(rgb(226 85 7), rgb(251 106 34));
+  --green: light-dark(rgb(0 162 64), rgb(64 201 119));
+  --red: light-dark(rgb(224 46 42), rgb(255 103 100));
+  --purple: light-dark(rgb(146 79 247), rgb(173 123 249));
+  --yellow: light-dark(rgb(255 195 0), rgb(255 210 64));
+  --viz-series-1: var(--primary);
+  --viz-series-2: light-dark(rgb(243 136 59), rgb(245 154 86));
+  --viz-series-3: light-dark(rgb(93 201 119), rgb(116 213 139));
+  --viz-series-4: light-dark(rgb(235 119 177), rgb(240 143 192));
+  --viz-series-5: light-dark(rgb(155 121 236), rgb(170 145 239));
+  --viz-series-6: light-dark(rgb(58 185 177), rgb(90 203 194));
+
+  /* Internal implementation variables; not part of the agent contract. */
+  --font-sans: -apple-system, system-ui, "Segoe UI", sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono",
+    monospace;
+  --font-size-normal: max(11px, var(--font-size-base));
+  --font-size-tooltip: calc(var(--font-size-base) - 1px);
+  --font-size-small: max(11px, calc(var(--font-size-base) - 2px));
+  --font-size-h1: calc(var(--font-size-normal) * 1.7142857143);
+  --font-size-h2: calc(var(--font-size-normal) * 1.4285714286);
+  --font-size-h3: calc(var(--font-size-normal) * 1.2857142857);
+  --font-weight-normal: 430;
+  --font-weight-medium: 500;
+  --line-height-normal: calc(var(--font-size-normal) * 1.5);
+  --line-height-tooltip: calc(var(--font-size-tooltip) * 1.4285714286);
+  --line-height-small: calc(var(--font-size-small) + 4px);
+  --radius: var(--border-radius-lg, 12.5px);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-2xl: calc(var(--radius) * 1.6);
+  --radius-full: 9999px;
+  --shadow-sm: 0 1px 2px -1px rgb(0 0 0 / 8%);
+  --checkmark-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17'%3E%3Cpath d='M12.8961 3.64101C13.1297 3.41418 13.4984 3.37523 13.7779 3.56581C14.0571 3.75635 14.1554 4.11331 14.0299 4.41347L13.9615 4.53847L7.71151 13.7045C7.59411 13.8767 7.4063 13.9877 7.19881 14.0072C6.99136 14.0267 6.78564 13.9533 6.63826 13.806L2.88826 10.056L2.79842 9.9457C2.6192 9.67407 2.64927 9.30496 2.88826 9.06581C3.12738 8.82669 3.49647 8.79676 3.76815 8.97597L3.8785 9.06581L7.03084 12.2182L12.8053 3.74941L12.8961 3.64101Z'/%3E%3C/svg%3E");
+
+  /* Legacy aliases; not part of the current agent contract. */
+  --viz-bg: transparent;
+  --viz-panel: var(--card);
+  --viz-border: var(--border);
+  --viz-text: var(--foreground);
+  --viz-muted: var(--muted-foreground);
+  --viz-accent: var(--primary);
+  --viz-accent-text: var(--primary-foreground);
+  --viz-accent-bg: var(--accent);
+  --viz-font-size: var(--font-size-base);
+  --viz-warning: var(--destructive);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html > body {
+  /* Preserve MCP aliases for older inline renderers without creating :root cycles. */
+  --color-background-primary: var(
+    --background,
+    light-dark(rgb(255 255 255), rgb(24 24 24))
+  );
+  --color-text-primary: var(
+    --foreground,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --color-border-secondary: var(
+    --border,
+    light-dark(rgb(26 28 31 / 8%), rgb(255 255 255 / 8.2%))
+  );
+
+  margin: 0;
+  padding: 5px;
+  color: var(--foreground);
+  background: transparent !important;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-normal);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-normal);
+}
+
+a {
+  color: color-mix(in srgb, var(--viz-accent) 80%, var(--viz-text) 20%);
+  cursor: pointer;
+  font-weight: var(--font-weight-medium, 500);
+  text-decoration: none;
+  text-underline-offset: 2px;
+}
+
+a:is(:hover, :focus-visible) {
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 0.5px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  margin-block: 0;
+}
+
+h1 {
+  font-size: var(--font-size-h1);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+h2 {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+h3,
+h4,
+h5,
+h6 {
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.3;
+}
+
+b,
+strong,
+th {
+  font-weight: var(--font-weight-medium);
+}
+
+code:not(pre code) {
+  display: inline;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  corner-shape: superellipse(1.5);
+  background: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  word-break: break-word;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--foreground);
+  font: inherit;
+  text-align: start;
+}
+
+.table :is(th, td) {
+  padding-block: 10px;
+  padding-inline: 0 24px;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.table-responsive > .table :is(th, td) {
+  overflow-wrap: break-word;
+}
+
+.table :is(th, td):last-child {
+  padding-inline-end: 0;
+}
+
+.table :is(caption, thead th) {
+  font-weight: 600;
+}
+
+.table thead th {
+  padding-block: 8px;
+  border-bottom-color: color-mix(in srgb, var(--foreground) 16%, transparent);
+}
+
+.table tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+
+.table.table-sm :is(th, td) {
+  padding-block: 6px;
+}
+
+.table.table-sm :is(th, td):not(:last-child) {
+  padding-inline-end: 16px;
+}
+
+.table :is(.text-end, [align="right"]) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.table :is(.text-center, [align="center"]) {
+  text-align: center;
+}
+
+.table .text-nowrap {
+  white-space: nowrap;
+}
+
+#widget {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  background: transparent !important;
+}
+
+.card {
+  min-width: 0;
+  padding: 12px;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  border-radius: var(--radius-2xl);
+  corner-shape: superellipse(1.5);
+  color: var(--card-foreground);
+  background: var(--card);
+}
+
+#widget > :not(.card) {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.tooltip {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: min(
+    20rem,
+    var(--tooltip-available-width, calc(100vw - 10px)),
+    calc(100vw - 10px)
+  );
+  max-height: min(
+    var(--tooltip-available-height, calc(100vh - 10px)),
+    calc(100vh - 10px)
+  );
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  corner-shape: superellipse(1.5);
+  color: var(--popover-foreground);
+  background: var(--popover);
+  box-shadow: none;
+  font-size: var(--font-size-tooltip);
+  line-height: var(--line-height-tooltip);
+  overflow-wrap: break-word;
+  white-space: normal;
+  pointer-events: none;
+  user-select: none;
+}
+
+.viz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(180px, 24%), 1fr));
+  gap: 10px;
+}
+
+.viz-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.viz-stat-value {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+.viz-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.viz-badge {
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  color: var(--accent-foreground);
+  background: var(--accent);
+  font-weight: var(--font-weight-medium);
+}
+
+small,
+.text-small,
+.viz-badge {
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+}
+
+.text-muted {
+  color: var(--muted-foreground);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.viz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.viz-controls > .form-label {
+  display: grid;
+  min-width: min(100%, 260px);
+  flex: 1 1 280px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin-bottom: 0;
+}
+
+.viz-controls > .form-label > :is(.form-control, .form-range, .form-select) {
+  grid-column: 1 / -1;
+}
+
+.btn,
+.form-check-input,
+.form-control,
+.form-range,
+.form-select {
+  font: inherit;
+}
+
+.btn {
+  appearance: button;
+  display: inline-flex;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  min-height: 28px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0 8px;
+  -webkit-app-region: no-drag;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  corner-shape: superellipse(1.5);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  cursor: var(--cursor-interaction, pointer);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.btn:is(.btn-block, .viz-tile) {
+  inline-size: 100%;
+}
+
+.btn.viz-tile {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+a.btn {
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn:not(:disabled):hover {
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.btn-primary {
+  border-color: transparent;
+  color: var(--primary-foreground);
+  background: var(--foreground);
+  background-clip: padding-box;
+}
+
+.btn-primary .text-muted {
+  color: color-mix(in srgb, var(--primary-foreground) 50%, transparent);
+}
+
+.btn-primary:not(:disabled):hover {
+  background: color-mix(in srgb, var(--foreground) 80%, transparent);
+  background-clip: padding-box;
+}
+
+.btn-ghost {
+  border-color: transparent;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.btn-ghost:not(:disabled):hover {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+[data-lucide] {
+  stroke-width: 1.6;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--foreground);
+}
+
+.form-control {
+  display: block;
+  width: 100%;
+  min-height: 28px;
+  padding: 0 8px;
+  outline: none;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  corner-shape: superellipse(1.5);
+  color: var(--foreground);
+  background: var(--secondary);
+}
+
+.form-control::placeholder {
+  color: var(--muted-foreground);
+}
+
+.form-control[type="file"] {
+  padding: 0;
+  overflow: hidden;
+  cursor: var(--cursor-interaction, pointer);
+}
+
+.form-control[type="file"]::file-selector-button {
+  min-height: 26px;
+  margin-right: 8px;
+  padding: 0 8px;
+  border: 0;
+  border-right: 1px solid var(--input);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  cursor: inherit;
+  font: inherit;
+}
+
+.form-control[type="file"]:not(:disabled):hover::file-selector-button {
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.form-control-color[type="color"] {
+  width: 40px;
+  height: 28px;
+  padding: 3px;
+  cursor: var(--cursor-interaction, pointer);
+}
+
+.form-control-color[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.form-control-color[type="color"]::-webkit-color-swatch {
+  border: 0;
+  border-radius: calc(var(--radius-lg) - 4px);
+  corner-shape: superellipse(1.5);
+}
+
+textarea.form-control {
+  height: auto;
+  min-height: 72px;
+  padding: 8px 10px;
+  resize: vertical;
+}
+
+.form-control:focus-visible {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-control:disabled,
+.form-select:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.form-select {
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-height: 28px;
+  margin: 0;
+  padding: 0 32px 0 8px;
+  outline: none;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  corner-shape: superellipse(1.5);
+  color: var(--foreground);
+  background-color: var(--secondary);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted-foreground) 50%),
+    linear-gradient(135deg, var(--muted-foreground) 50%, transparent 50%);
+  background-position:
+    calc(100% - 14px) 50%,
+    calc(100% - 10px) 50%;
+  background-repeat: no-repeat;
+  background-size: 4px 4px;
+  cursor: var(--cursor-interaction, default);
+}
+
+.form-select:not(:disabled):hover {
+  background-color: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.form-select:focus-visible {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-check {
+  display: flex;
+  min-height: 20px;
+  align-items: center;
+  gap: 6px;
+}
+
+.form-check-input {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  margin: 0;
+  border: 1px solid var(--input);
+  color: var(--primary-foreground);
+  background-color: transparent;
+  cursor: var(--cursor-interaction, default);
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    box-shadow 150ms;
+}
+
+.form-check:not(.form-switch) .form-check-input[type="checkbox"] {
+  border-color: var(--input);
+  border-radius: var(--radius-sm);
+  corner-shape: superellipse(1.5);
+  background-color: var(--secondary);
+  box-shadow: var(--shadow-sm);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input:not(:disabled):not(:checked):hover {
+  background-color: var(--card);
+}
+
+.form-check:not(.form-switch) .form-check-input[type="checkbox"]:checked {
+  border-color: var(--primary);
+  background-color: var(--primary);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input[type="checkbox"]:checked::before {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--primary-foreground);
+  content: "";
+  mask: var(--checkmark-image) center / 12px 12px no-repeat;
+}
+
+.form-check-input[type="radio"] {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-full);
+}
+
+.form-check-input[type="radio"]:checked {
+  border: 2px solid var(--primary);
+  background:
+    radial-gradient(circle, var(--primary-foreground) 0 2.5px, transparent 3px),
+    var(--primary);
+}
+
+.form-check:not(.form-switch) .form-check-input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+}
+
+.form-switch .form-check-input:disabled,
+.form-switch .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.form-check-label {
+  color: var(--foreground);
+  cursor: var(--cursor-interaction, default);
+}
+
+.form-switch .form-check-input {
+  position: relative;
+  width: 32px;
+  height: 20px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+  box-shadow: none;
+  transition: background-color 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.form-switch .form-check-input::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 1px solid light-dark(var(--primary-foreground), var(--foreground));
+  border-radius: var(--radius-full);
+  background: light-dark(var(--primary-foreground), var(--foreground));
+  box-shadow: var(--shadow-sm);
+  content: "";
+  transform: translate(2px, -50%);
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.form-switch .form-check-input:checked {
+  background: var(--primary);
+}
+
+.form-switch .form-check-input:checked::before {
+  transform: translate(14px, -50%);
+}
+
+.form-switch .form-check-input:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.form-range {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 28px;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  outline: none;
+  border: 0;
+  accent-color: var(--primary);
+  background: linear-gradient(
+      color-mix(in srgb, var(--foreground) 7%, transparent),
+      color-mix(in srgb, var(--foreground) 7%, transparent)
+    )
+    center / 100% 2px no-repeat;
+}
+
+.form-range::-webkit-slider-runnable-track {
+  height: 28px;
+  background: transparent;
+}
+
+.form-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: light-dark(var(--primary-foreground), var(--foreground));
+}
+
+.form-range:focus-visible::-webkit-slider-thumb {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-range::-moz-range-track {
+  height: 28px;
+  background: transparent;
+}
+
+.form-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: light-dark(var(--primary-foreground), var(--foreground));
+}
+
+.form-range:focus-visible::-moz-range-thumb {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-range:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.btn:not(.btn-primary, .viz-tile):is(
+    [aria-pressed="true"],
+    [aria-selected="true"],
+    .is-selected
+  ) {
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+
+.btn.viz-tile:is([aria-pressed="true"], [aria-selected="true"], .is-selected) {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+#widget > svg {
+  width: 100%;
+}
+
+/* Model-authored chart rules can otherwise stretch icons after these styles load. */
+svg.lucide {
+  display: block;
+  width: 16px !important;
+  height: 16px !important;
+  flex: none;
+  margin: 0 !important;
+  stroke-width: 1.6;
+}
+
+.text-warning,
+.text-destructive {
+  color: var(--destructive);
+}
+
+html>body{padding:0}</style>
+<style>:root{color-scheme:dark!important;--background:#081416!important}html,body{background:#081416!important}*{scrollbar-width:thin;scrollbar-color:#35525a #081416}::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:#081416}::-webkit-scrollbar-thumb{background:#35525a}</style>
+</head>
+<body>
+<section id="rm-system-flow" role="figure" aria-labelledby="rm-system-flow-title">
+  <style>
+    #rm-system-flow {
+      color: var(--foreground);
+      width: 100%;
+    }
+    #rm-system-flow .sf-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    #rm-system-flow .sf-head h2,
+    #rm-system-flow .sf-head p {
+      margin: 0;
+    }
+    #rm-system-flow .sf-head p {
+      color: var(--muted-foreground);
+      margin-top: 4px;
+    }
+    #rm-system-flow .sf-canvas {
+      width: 100%;
+      display: block;
+    }
+    #rm-system-flow .sf-mobile {
+      display: none;
+    }
+    #rm-system-flow .sf-board {
+      fill: color-mix(in srgb, var(--card) 60%, transparent);
+      stroke: var(--border);
+      stroke-width: 1.2;
+    }
+    #rm-system-flow .sf-node {
+      fill: color-mix(in srgb, var(--card) 82%, transparent);
+      stroke: var(--border);
+      stroke-width: 1.2;
+    }
+    #rm-system-flow .sf-node.command {
+      fill: color-mix(in srgb, var(--viz-series-1) 12%, transparent);
+      stroke: color-mix(in srgb, var(--viz-series-1) 54%, var(--border));
+    }
+    #rm-system-flow .sf-node.topic {
+      fill: color-mix(in srgb, var(--viz-series-4) 11%, transparent);
+      stroke: color-mix(in srgb, var(--viz-series-4) 48%, var(--border));
+    }
+    #rm-system-flow .sf-node.control {
+      fill: color-mix(in srgb, var(--viz-series-2) 11%, transparent);
+      stroke: color-mix(in srgb, var(--viz-series-2) 48%, var(--border));
+    }
+    #rm-system-flow .sf-node.external {
+      fill: color-mix(in srgb, var(--muted) 68%, transparent);
+    }
+    #rm-system-flow .sf-port {
+      fill: var(--background);
+      stroke: var(--viz-series-3);
+      stroke-width: 2;
+    }
+    #rm-system-flow .sf-flow {
+      fill: none;
+      stroke: var(--viz-series-1);
+      stroke-width: 2;
+      marker-end: url(#sf-arrow-desktop);
+      transition: opacity 180ms ease, stroke-width 180ms ease;
+    }
+    #rm-system-flow .sf-mobile .sf-flow {
+      marker-end: url(#sf-arrow-mobile);
+    }
+    #rm-system-flow .sf-flow.feedback {
+      stroke: var(--viz-series-2);
+      stroke-dasharray: 5 4;
+    }
+    #rm-system-flow .sf-flow.power {
+      stroke: var(--viz-series-3);
+    }
+    #rm-system-flow text {
+      fill: var(--foreground);
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+    #rm-system-flow text.label {
+      font-weight: 500;
+    }
+    #rm-system-flow text.subtle {
+      fill: var(--muted-foreground);
+      font-size: 11px;
+    }
+    #rm-system-flow .sf-dim {
+      opacity: .13;
+    }
+    #rm-system-flow [data-paths] {
+      transition: opacity 180ms ease;
+    }
+    #rm-system-flow .sf-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      margin-top: 8px;
+      color: var(--muted-foreground);
+    }
+    #rm-system-flow .sf-legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    #rm-system-flow .sf-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    #rm-system-flow .sf-line-key {
+      width: 22px;
+      border-top: 2px solid var(--viz-series-1);
+    }
+    #rm-system-flow .sf-line-key.feedback {
+      border-top-color: var(--viz-series-2);
+      border-top-style: dashed;
+    }
+    #rm-system-flow .sf-line-key.power {
+      border-top-color: var(--viz-series-3);
+    }
+    #rm-system-flow #sf-route-detail {
+      margin: 0;
+    }
+    @media (max-width: 560px) {
+      #rm-system-flow .sf-desktop { display: none; }
+      #rm-system-flow .sf-mobile { display: block; }
+      #rm-system-flow .sf-legend {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+
+  <div class="sf-head">
+    <div>
+      <h2 id="rm-system-flow-title">双 C 板整车控制数据流</h2>
+      <p>云台板负责感知与武器控制，底盘板负责移动、能源与裁判数据。</p>
+    </div>
+    <div class="viz-controls" aria-label="链路高亮">
+      <button type="button" class="btn btn-primary" data-sf-route="all" aria-pressed="true">全链路</button>
+      <button type="button" class="btn" data-sf-route="remote" aria-pressed="false">遥控底盘</button>
+      <button type="button" class="btn" data-sf-route="navigation" aria-pressed="false">导航底盘</button>
+      <button type="button" class="btn" data-sf-route="vision" aria-pressed="false">视觉自瞄</button>
+      <button type="button" class="btn" data-sf-route="referee" aria-pressed="false">裁判反馈</button>
+    </div>
+  </div>
+
+  <svg class="sf-canvas sf-desktop" viewBox="0 0 720 520" role="img" aria-labelledby="sf-desktop-title sf-desktop-desc">
+    <title id="sf-desktop-title">25 赛季哨兵双板数据流</title>
+    <desc id="sf-desktop-desc">遥控器、视觉、导航和裁判系统连接到云台板与底盘板，双板通过 CANComm 交换控制命令和机器人状态。</desc>
+    <defs>
+      <marker id="sf-arrow-desktop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"></path>
+      </marker>
+    </defs>
+
+    <g data-paths="remote">
+      <rect class="sf-node external" x="24" y="20" width="112" height="44" rx="5"></rect>
+      <text class="label" x="80" y="39" text-anchor="middle">DR16 遥控器</text>
+      <text class="subtle" x="80" y="55" text-anchor="middle">拨杆 / 鼠标键盘</text>
+    </g>
+    <g data-paths="vision">
+      <rect class="sf-node external" x="174" y="20" width="126" height="44" rx="5"></rect>
+      <text class="label" x="237" y="39" text-anchor="middle">Vision Mini PC</text>
+      <text class="subtle" x="237" y="55" text-anchor="middle">目标 yaw / pitch</text>
+    </g>
+    <g data-paths="navigation">
+      <rect class="sf-node external" x="418" y="20" width="126" height="44" rx="5"></rect>
+      <text class="label" x="481" y="39" text-anchor="middle">Navigation PC</text>
+      <text class="subtle" x="481" y="55" text-anchor="middle">vx / vy / wz</text>
+    </g>
+    <g data-paths="referee">
+      <rect class="sf-node external" x="574" y="20" width="122" height="44" rx="5"></rect>
+      <text class="label" x="635" y="39" text-anchor="middle">裁判系统</text>
+      <text class="subtle" x="635" y="55" text-anchor="middle">功率 / 热量 / 弹速</text>
+    </g>
+
+    <rect class="sf-board" x="18" y="112" width="314" height="304" rx="8"></rect>
+    <text class="label" x="34" y="137">云台 C 板 · GIMBAL_BOARD</text>
+    <rect class="sf-board" x="388" y="112" width="314" height="304" rx="8"></rect>
+    <text class="label" x="404" y="137">底盘 C 板 · CHASSIS_BOARD</text>
+
+    <g data-paths="remote vision referee">
+      <rect class="sf-node command" x="44" y="164" width="122" height="52" rx="5"></rect>
+      <text class="label" x="105" y="185" text-anchor="middle">GimbalCMDTask</text>
+      <text class="subtle" x="105" y="202" text-anchor="middle">模式 / 命令编排</text>
+    </g>
+    <g data-paths="vision referee">
+      <rect class="sf-node" x="194" y="164" width="112" height="52" rx="5"></rect>
+      <text class="label" x="250" y="185" text-anchor="middle">VisionCom</text>
+      <text class="subtle" x="250" y="202" text-anchor="middle">USB CDC · 2 ms</text>
+    </g>
+    <g data-paths="remote vision referee">
+      <rect class="sf-node topic" x="72" y="252" width="188" height="50" rx="5"></rect>
+      <text class="label" x="166" y="273" text-anchor="middle">Message Center</text>
+      <text class="subtle" x="166" y="290" text-anchor="middle">gimbal / shoot / robot topics</text>
+    </g>
+    <g data-paths="vision">
+      <rect class="sf-node control" x="54" y="340" width="104" height="50" rx="5"></rect>
+      <text class="label" x="106" y="361" text-anchor="middle">GimbalTask</text>
+      <text class="subtle" x="106" y="378" text-anchor="middle">Yaw / Pitch 闭环</text>
+    </g>
+    <g data-paths="vision referee">
+      <rect class="sf-node control" x="188" y="340" width="104" height="50" rx="5"></rect>
+      <text class="label" x="240" y="361" text-anchor="middle">ShootTask</text>
+      <text class="subtle" x="240" y="378" text-anchor="middle">摩擦轮 / 拨盘</text>
+    </g>
+    <g data-paths="remote referee">
+      <circle class="sf-port" cx="321" cy="278" r="10"></circle>
+    </g>
+
+    <g data-paths="remote navigation referee">
+      <rect class="sf-node command" x="414" y="164" width="122" height="52" rx="5"></rect>
+      <text class="label" x="475" y="185" text-anchor="middle">ChassisCMDTask</text>
+      <text class="subtle" x="475" y="202" text-anchor="middle">来源选择 / 状态回传</text>
+    </g>
+    <g data-paths="navigation referee">
+      <rect class="sf-node" x="564" y="164" width="112" height="52" rx="5"></rect>
+      <text class="label" x="620" y="185" text-anchor="middle">外部协议</text>
+      <text class="subtle" x="620" y="202" text-anchor="middle">Navigation / Referee</text>
+    </g>
+    <g data-paths="remote navigation referee">
+      <rect class="sf-node topic" x="442" y="252" width="188" height="50" rx="5"></rect>
+      <text class="label" x="536" y="273" text-anchor="middle">Message Center</text>
+      <text class="subtle" x="536" y="290" text-anchor="middle">chassis_cmd / chassis_feed</text>
+    </g>
+    <g data-paths="remote navigation referee">
+      <rect class="sf-node control" x="420" y="340" width="108" height="50" rx="5"></rect>
+      <text class="label" x="474" y="361" text-anchor="middle">ChassisTask</text>
+      <text class="subtle" x="474" y="378" text-anchor="middle">变换 / 解算 / 功率</text>
+    </g>
+    <g data-paths="remote navigation">
+      <rect class="sf-node control" x="558" y="340" width="108" height="50" rx="5"></rect>
+      <text class="label" x="612" y="361" text-anchor="middle">MotorTask</text>
+      <text class="subtle" x="612" y="378" text-anchor="middle">1 ms · PID / CAN</text>
+    </g>
+    <g data-paths="remote referee">
+      <circle class="sf-port" cx="399" cy="278" r="10"></circle>
+    </g>
+
+    <g data-paths="vision">
+      <rect class="sf-node external" x="38" y="458" width="126" height="42" rx="5"></rect>
+      <text class="label" x="101" y="483" text-anchor="middle">Yaw / Pitch 电机</text>
+    </g>
+    <g data-paths="vision referee">
+      <rect class="sf-node external" x="190" y="458" width="118" height="42" rx="5"></rect>
+      <text class="label" x="249" y="483" text-anchor="middle">摩擦轮 / 拨盘</text>
+    </g>
+    <g data-paths="remote navigation">
+      <rect class="sf-node external" x="494" y="458" width="118" height="42" rx="5"></rect>
+      <text class="label" x="553" y="483" text-anchor="middle">M3508 × 4</text>
+    </g>
+    <g data-paths="referee">
+      <rect class="sf-node external" x="626" y="458" width="76" height="42" rx="5"></rect>
+      <text class="label" x="664" y="483" text-anchor="middle">超级电容</text>
+    </g>
+
+    <path class="sf-flow" data-paths="remote" d="M80 64 V140 H105 V164"></path>
+    <path class="sf-flow" data-paths="vision" d="M237 64 V164"></path>
+    <path class="sf-flow" data-paths="navigation" d="M481 64 V142 H620 V164"></path>
+    <path class="sf-flow feedback" data-paths="referee" d="M635 64 V164"></path>
+    <path class="sf-flow feedback" data-paths="vision" d="M194 190 H166"></path>
+    <path class="sf-flow" data-paths="vision" d="M166 190 H194"></path>
+    <path class="sf-flow" data-paths="remote vision referee" d="M105 216 V236 H166 V252"></path>
+    <path class="sf-flow feedback" data-paths="referee" d="M250 216 V236 H218 V252"></path>
+    <path class="sf-flow" data-paths="vision" d="M132 302 L106 340"></path>
+    <path class="sf-flow" data-paths="vision referee" d="M204 302 L240 340"></path>
+    <path class="sf-flow" data-paths="remote" d="M166 190 H286 V268 H311"></path>
+    <path class="sf-flow" data-paths="remote" d="M331 270 H389"></path>
+    <path class="sf-flow feedback" data-paths="referee" d="M389 286 H331"></path>
+    <text class="subtle" data-paths="remote" x="360" y="261" text-anchor="middle">0x312 命令 · 6 帧</text>
+    <text class="subtle" data-paths="referee" x="360" y="309" text-anchor="middle">0x311 状态 · 2 帧</text>
+    <text class="subtle" data-paths="remote referee" x="360" y="327" text-anchor="middle">板间 CANComm · 8B 分片</text>
+    <path class="sf-flow" data-paths="remote" d="M409 270 H424 V216"></path>
+    <path class="sf-flow feedback" data-paths="referee" d="M475 216 V234 H409 V286"></path>
+    <path class="sf-flow" data-paths="navigation referee" d="M564 190 H536"></path>
+    <path class="sf-flow" data-paths="remote navigation referee" d="M475 216 V236 H536 V252"></path>
+    <path class="sf-flow" data-paths="remote navigation referee" d="M506 302 L474 340"></path>
+    <path class="sf-flow" data-paths="remote navigation" d="M528 365 H558"></path>
+    <path class="sf-flow" data-paths="vision" d="M106 390 V458"></path>
+    <path class="sf-flow" data-paths="vision referee" d="M240 390 V458"></path>
+    <path class="sf-flow" data-paths="remote navigation" d="M612 390 V430 H553 V458"></path>
+    <path class="sf-flow power" data-paths="referee" d="M474 390 V428 H680 V458"></path>
+  </svg>
+
+  <svg class="sf-canvas sf-mobile" viewBox="0 0 340 890" role="img" aria-labelledby="sf-mobile-title sf-mobile-desc">
+    <title id="sf-mobile-title">25 赛季哨兵双板数据流移动版</title>
+    <desc id="sf-mobile-desc">外部输入进入云台板或底盘板，两块 C 板通过双向 CANComm 交换底盘命令和裁判状态。</desc>
+    <defs>
+      <marker id="sf-arrow-mobile" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"></path>
+      </marker>
+    </defs>
+    <g data-paths="remote"><rect class="sf-node external" x="10" y="16" width="150" height="42" rx="5"></rect><text class="label" x="85" y="41" text-anchor="middle">DR16 遥控器</text></g>
+    <g data-paths="vision"><rect class="sf-node external" x="180" y="16" width="150" height="42" rx="5"></rect><text class="label" x="255" y="41" text-anchor="middle">Vision Mini PC</text></g>
+    <g data-paths="navigation"><rect class="sf-node external" x="10" y="72" width="150" height="42" rx="5"></rect><text class="label" x="85" y="97" text-anchor="middle">Navigation PC</text></g>
+    <g data-paths="referee"><rect class="sf-node external" x="180" y="72" width="150" height="42" rx="5"></rect><text class="label" x="255" y="97" text-anchor="middle">裁判系统</text></g>
+
+    <rect class="sf-board" x="10" y="138" width="320" height="316" rx="8"></rect>
+    <text class="label" x="26" y="163">云台 C 板</text>
+    <g data-paths="remote vision referee"><rect class="sf-node command" x="28" y="184" width="132" height="50" rx="5"></rect><text class="label" x="94" y="205" text-anchor="middle">GimbalCMDTask</text><text class="subtle" x="94" y="221" text-anchor="middle">命令编排</text></g>
+    <g data-paths="vision referee"><rect class="sf-node" x="180" y="184" width="132" height="50" rx="5"></rect><text class="label" x="246" y="205" text-anchor="middle">VisionCom</text><text class="subtle" x="246" y="221" text-anchor="middle">USB CDC</text></g>
+    <g data-paths="remote vision referee"><rect class="sf-node topic" x="70" y="270" width="200" height="48" rx="5"></rect><text class="label" x="170" y="291" text-anchor="middle">Message Center</text><text class="subtle" x="170" y="307" text-anchor="middle">gimbal / shoot / robot</text></g>
+    <g data-paths="vision"><rect class="sf-node control" x="28" y="350" width="132" height="50" rx="5"></rect><text class="label" x="94" y="371" text-anchor="middle">GimbalTask</text><text class="subtle" x="94" y="387" text-anchor="middle">Yaw / Pitch</text></g>
+    <g data-paths="vision referee"><rect class="sf-node control" x="180" y="350" width="132" height="50" rx="5"></rect><text class="label" x="246" y="371" text-anchor="middle">ShootTask</text><text class="subtle" x="246" y="387" text-anchor="middle">摩擦轮 / 拨盘</text></g>
+    <g data-paths="remote referee"><circle class="sf-port" cx="170" cy="435" r="10"></circle><text class="subtle" x="190" y="440">CANComm</text></g>
+
+    <rect class="sf-board" x="10" y="492" width="320" height="314" rx="8"></rect>
+    <text class="label" x="26" y="517">底盘 C 板</text>
+    <g data-paths="remote referee"><circle class="sf-port" cx="170" cy="493" r="10"></circle></g>
+    <g data-paths="remote navigation referee"><rect class="sf-node command" x="28" y="536" width="132" height="50" rx="5"></rect><text class="label" x="94" y="557" text-anchor="middle">ChassisCMDTask</text><text class="subtle" x="94" y="573" text-anchor="middle">来源选择 / 回传</text></g>
+    <g data-paths="navigation referee"><rect class="sf-node" x="180" y="536" width="132" height="50" rx="5"></rect><text class="label" x="246" y="557" text-anchor="middle">外部协议</text><text class="subtle" x="246" y="573" text-anchor="middle">Navigation / Referee</text></g>
+    <g data-paths="remote navigation referee"><rect class="sf-node topic" x="70" y="622" width="200" height="48" rx="5"></rect><text class="label" x="170" y="643" text-anchor="middle">Message Center</text><text class="subtle" x="170" y="659" text-anchor="middle">chassis_cmd / feed</text></g>
+    <g data-paths="remote navigation referee"><rect class="sf-node control" x="28" y="702" width="132" height="50" rx="5"></rect><text class="label" x="94" y="723" text-anchor="middle">ChassisTask</text><text class="subtle" x="94" y="739" text-anchor="middle">变换 / 解算 / 功率</text></g>
+    <g data-paths="remote navigation"><rect class="sf-node control" x="180" y="702" width="132" height="50" rx="5"></rect><text class="label" x="246" y="723" text-anchor="middle">MotorTask</text><text class="subtle" x="246" y="739" text-anchor="middle">PID / CAN</text></g>
+    <g data-paths="remote navigation"><rect class="sf-node external" x="30" y="830" width="130" height="42" rx="5"></rect><text class="label" x="95" y="855" text-anchor="middle">M3508 × 4</text></g>
+    <g data-paths="referee"><rect class="sf-node external" x="180" y="830" width="130" height="42" rx="5"></rect><text class="label" x="245" y="855" text-anchor="middle">超级电容</text></g>
+
+    <path class="sf-flow" data-paths="remote" d="M85 58 V130 H94 V184"></path>
+    <path class="sf-flow" data-paths="vision" d="M255 58 V184"></path>
+    <path class="sf-flow feedback" data-paths="vision" d="M180 209 H160"></path>
+    <path class="sf-flow" data-paths="remote vision referee" d="M94 234 V252 H170 V270"></path>
+    <path class="sf-flow feedback" data-paths="referee" d="M246 234 V252 H220 V270"></path>
+    <path class="sf-flow" data-paths="vision" d="M130 318 L94 350"></path>
+    <path class="sf-flow" data-paths="vision referee" d="M210 318 L246 350"></path>
+    <path class="sf-flow" data-paths="remote" d="M94 234 H18 V435 H160"></path>
+    <path class="sf-flow" data-paths="remote" d="M170 445 V483"></path>
+    <path class="sf-flow feedback" data-paths="referee" d="M186 483 V445"></path>
+    <path class="sf-flow" data-paths="remote" d="M160 493 H94 V536"></path>
+    <path class="sf-flow feedback" data-paths="referee" d="M94 536 H180 V493"></path>
+    <path class="sf-flow" data-paths="navigation" d="M85 114 H4 V520 H246 V536"></path>
+    <path class="sf-flow feedback" data-paths="referee" d="M255 114 H336 V520 H246 V536"></path>
+    <path class="sf-flow" data-paths="navigation referee" d="M180 561 H160"></path>
+    <path class="sf-flow" data-paths="remote navigation referee" d="M94 586 V604 H170 V622"></path>
+    <path class="sf-flow" data-paths="remote navigation referee" d="M130 670 L94 702"></path>
+    <path class="sf-flow" data-paths="remote navigation" d="M160 727 H180"></path>
+    <path class="sf-flow" data-paths="remote navigation" d="M246 752 V812 H95 V830"></path>
+    <path class="sf-flow power" data-paths="referee" d="M94 752 V812 H245 V830"></path>
+  </svg>
+
+  <div class="sf-legend">
+    <div class="sf-legend-items" aria-label="数据方向图例">
+      <span class="sf-legend-item"><i class="sf-line-key"></i>控制 / 目标</span>
+      <span class="sf-legend-item"><i class="sf-line-key feedback"></i>状态 / 反馈</span>
+      <span class="sf-legend-item"><i class="sf-line-key power"></i>能源约束</span>
+    </div>
+    <p id="sf-route-detail" aria-live="polite">双板主链：云台板 CAN2 以 0x312 下发命令；底盘板 CAN1 以 0x311 回传机器人与裁判状态。</p>
+  </div>
+
+  <script>
+    (() => {
+      const root = document.getElementById('rm-system-flow');
+      const buttons = [...root.querySelectorAll('[data-sf-route]')];
+      const routed = [...root.querySelectorAll('[data-paths]')];
+      const detail = root.querySelector('#sf-route-detail');
+      const details = {
+        all: '双板主链：云台板 CAN2 以 0x312 下发命令；底盘板 CAN1 以 0x311 回传机器人与裁判状态。',
+        remote: 'DR16 → GimbalCMDTask → CANComm → ChassisCMDTask → chassis_cmd → ChassisTask → MotorTask。',
+        navigation: 'Navigation PC → 底盘板协议层 → ChassisCMDTask → chassis_cmd → 运动学与电机闭环。',
+        vision: 'Vision PC ↔ VisionCom → GimbalCMDTask → gimbal_cmd / shoot_cmd → 云台与射击机构。',
+        referee: '裁判系统 → 底盘板 → 功率/热量/弹速；状态经 0x311 回到云台板并供 CMD、射击与视觉使用。'
+      };
+      function selectRoute(route) {
+        buttons.forEach((button) => {
+          const active = button.dataset.sfRoute === route;
+          button.setAttribute('aria-pressed', String(active));
+          button.classList.toggle('btn-primary', active);
+        });
+        routed.forEach((item) => {
+          const active = route === 'all' || item.dataset.paths.split(' ').includes(route);
+          item.classList.toggle('sf-dim', !active);
+        });
+        detail.textContent = details[route];
+      }
+      buttons.forEach((button) => button.addEventListener('click', () => selectRoute(button.dataset.sfRoute)));
+    })();
+  </script>
+</section>
+
+<script src="https://unpkg.com/@floating-ui/core@1.7.3/dist/floating-ui.core.umd.min.js"></script>
+<script src="https://unpkg.com/@floating-ui/dom@1.7.4/dist/floating-ui.dom.umd.min.js"></script>
+<script>
+(() => {
+  if (window.FloatingUIDOM == null) {
+    return;
+  }
+  const { autoUpdate, computePosition, flip, offset, shift, size } =
+    window.FloatingUIDOM;
+  const tooltipPlacements = new Set(["top", "right", "bottom", "left"]);
+  const tooltipId = `codex-visualization-tooltip-${
+    window.crypto?.randomUUID?.() ?? Date.now().toString(36)
+  }`;
+  const tooltipGap = 5;
+  const hoverDelay = 700;
+  const skipDelay = 300;
+  let activeTrigger = null;
+  let pendingTrigger = null;
+  let tooltip = null;
+  let openTimeout = null;
+  let autoUpdateCleanup = null;
+  let positionRequest = 0;
+  let skipDelayUntil = 0;
+
+  const getTrigger = (target) =>
+    target?.nodeType === Node.ELEMENT_NODE
+      ? target.closest("[data-tooltip]")
+      : null;
+  const containsTarget = (trigger, target) =>
+    target?.nodeType != null && trigger.contains(target);
+  const getContent = (trigger) =>
+    trigger.getAttribute("data-tooltip")?.trim() ?? "";
+  const getPlacement = (trigger) => {
+    const placement = trigger.getAttribute("data-tooltip-placement");
+    return tooltipPlacements.has(placement) ? placement : "top";
+  };
+  const getTooltip = () => {
+    if (tooltip == null) {
+      tooltip = document.createElement("div");
+      tooltip.id = tooltipId;
+      tooltip.className = "tooltip";
+      tooltip.setAttribute("role", "tooltip");
+    }
+    return tooltip;
+  };
+  const setDescribedBy = (trigger, described) => {
+    const ids = new Set(
+      (trigger.getAttribute("aria-describedby") ?? "")
+        .split(/\s+/)
+        .filter(Boolean),
+    );
+    if (described) {
+      ids.add(tooltipId);
+    } else {
+      ids.delete(tooltipId);
+    }
+    if (ids.size === 0) {
+      trigger.removeAttribute("aria-describedby");
+    } else {
+      trigger.setAttribute("aria-describedby", [...ids].join(" "));
+    }
+  };
+  const clearOpenTimeout = () => {
+    if (openTimeout != null) {
+      window.clearTimeout(openTimeout);
+      openTimeout = null;
+    }
+    pendingTrigger = null;
+  };
+  const closeTooltip = (activateSkipDelay = true) => {
+    clearOpenTimeout();
+    positionRequest += 1;
+    autoUpdateCleanup?.();
+    autoUpdateCleanup = null;
+    if (activeTrigger == null) {
+      return;
+    }
+    setDescribedBy(activeTrigger, false);
+    activeTrigger = null;
+    tooltip?.remove();
+    if (activateSkipDelay) {
+      skipDelayUntil = Date.now() + skipDelay;
+    }
+  };
+  const updatePosition = (trigger, floating) => {
+    const request = ++positionRequest;
+    void computePosition(trigger, floating, {
+      middleware: [
+        offset(tooltipGap),
+        flip({ padding: tooltipGap }),
+        shift({ padding: tooltipGap }),
+        size({
+          padding: tooltipGap,
+          apply({ availableHeight, availableWidth, elements }) {
+            elements.floating.style.setProperty(
+              "--tooltip-available-width",
+              `${Math.max(0, availableWidth)}px`,
+            );
+            elements.floating.style.setProperty(
+              "--tooltip-available-height",
+              `${Math.max(0, availableHeight)}px`,
+            );
+          },
+        }),
+      ],
+      placement: getPlacement(trigger),
+      strategy: "fixed",
+    })
+      .then(({ x, y }) => {
+        if (activeTrigger !== trigger || request !== positionRequest) {
+          return;
+        }
+        const scale = window.devicePixelRatio || 1;
+        floating.style.transform = `translate(${Math.round(x * scale) / scale}px, ${Math.round(y * scale) / scale}px)`;
+        floating.style.visibility = "visible";
+      })
+      .catch(() => {
+        if (activeTrigger === trigger && request === positionRequest) {
+          closeTooltip(false);
+        }
+      });
+  };
+  const openTooltip = (trigger) => {
+    const content = getContent(trigger);
+    if (!trigger.isConnected || content.length === 0) {
+      return;
+    }
+    clearOpenTimeout();
+    if (activeTrigger === trigger) {
+      return;
+    }
+    closeTooltip();
+    const floating = getTooltip();
+    floating.textContent = content;
+    floating.style.visibility = "hidden";
+    floating.style.transform = "translate(0, 0)";
+    document.body.appendChild(floating);
+    activeTrigger = trigger;
+    setDescribedBy(trigger, true);
+    autoUpdateCleanup = autoUpdate(trigger, floating, () => {
+      updatePosition(trigger, floating);
+    });
+  };
+  const requestOpen = (trigger, immediate = false) => {
+    if (
+      getContent(trigger).length === 0 ||
+      activeTrigger === trigger ||
+      pendingTrigger === trigger
+    ) {
+      return;
+    }
+    clearOpenTimeout();
+    pendingTrigger = trigger;
+    const delay =
+      immediate || activeTrigger != null || Date.now() < skipDelayUntil
+        ? 0
+        : hoverDelay;
+    if (delay === 0) {
+      openTooltip(trigger);
+      return;
+    }
+    openTimeout = window.setTimeout(() => {
+      openTimeout = null;
+      pendingTrigger = null;
+      openTooltip(trigger);
+    }, delay);
+  };
+  const handlePointerOpen = (event) => {
+    if (event.pointerType === "touch") {
+      return;
+    }
+    const trigger = getTrigger(event.target);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    requestOpen(trigger);
+  };
+  const handleLeave = (event) => {
+    const trigger = getTrigger(event.target);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    if (activeTrigger === trigger || pendingTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const handleFocusIn = (event) => {
+    const trigger = getTrigger(event.target);
+    if (trigger?.matches(":focus-visible")) {
+      requestOpen(trigger, true);
+    }
+  };
+  const handleKeyDown = (event) => {
+    if (event.key === "Escape") {
+      closeTooltip();
+    }
+  };
+  const handleContextMenu = (event) => {
+    const trigger = getTrigger(event.target);
+    if (activeTrigger === trigger || pendingTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const destroy = () => {
+    closeTooltip(false);
+    document.removeEventListener("pointerover", handlePointerOpen);
+    document.removeEventListener("pointerout", handleLeave);
+    document.removeEventListener("focusin", handleFocusIn);
+    document.removeEventListener("focusout", handleLeave);
+    document.removeEventListener("keydown", handleKeyDown);
+    document.removeEventListener("contextmenu", handleContextMenu);
+    tooltip = null;
+  };
+
+  document.addEventListener("pointerover", handlePointerOpen);
+  document.addEventListener("pointerout", handleLeave);
+  document.addEventListener("focusin", handleFocusIn);
+  document.addEventListener("focusout", handleLeave);
+  document.addEventListener("keydown", handleKeyDown);
+  document.addEventListener("contextmenu", handleContextMenu);
+  window.addEventListener("pagehide", destroy, { once: true });
+})();
+</script>
+<script id="codex-visualization-lucide" async src="https://unpkg.com/lucide@1.17.0/dist/umd/lucide.js"></script>
+<script>
+(() => {
+  const initialize = () => {
+    globalThis.lucide?.createIcons({ attrs: { width: 16, height: 16 } });
+  };
+  if (globalThis.lucide != null) {
+    initialize();
+    return;
+  }
+  document
+    .getElementById("codex-visualization-lucide")
+    ?.addEventListener("load", initialize, { once: true });
+})();
+</script>
+
+</body>
+</html>
